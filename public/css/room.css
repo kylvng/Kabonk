@@ -52,8 +52,24 @@ body {
 }
 
 #prompt {
-    font-size: 22px;
-    margin: 0 0 8px;
+    display: block;
+    width: fit-content;
+    margin: 0 auto 10px;
+    padding: 2px 22px;
+    background-color: #111;
+    border: 3px solid #35345a;
+    border-radius: 16px;
+    box-shadow: 0 5px 0 #0b0b14;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+#prompt.waiting {
+    padding: 10px 22px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0;
 }
 
 #answer-input {
@@ -431,6 +447,7 @@ button:disabled {
     font-size: 26px;
     font-weight: bold;
     color: white;
+    box-shadow: 0 4px 0 #0b0b14;
 }
 
 /* letters that match the prompt get a yellow outline */

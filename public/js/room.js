@@ -262,6 +262,7 @@ if (needsName) {
         inviteCode.textContent = code;
         currentPlayers = players;
         if (status === "lobby") {
+            promptText.classList.add("waiting");
             currentHearts = {};
         }
         drawPlayers(players, playerId, currentHearts);
@@ -386,6 +387,7 @@ if (needsName) {
         currentPrompt = turn.prompt;
         lastLength = 0;
         promptText.textContent = turn.prompt.toUpperCase();
+        promptText.classList.remove("waiting");
         pointArrowAt(currentPlayers, activeId);
         startCountdown(turn.duration);
         bomb.src = "/images/litbomb.svg";
