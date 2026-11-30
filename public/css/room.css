@@ -18,6 +18,7 @@ body {
     min-height: 100vh;
     padding-bottom: 80px;
     text-align: center;
+    border-right: 2px solid #34345a;
 }
 
 #title {
@@ -29,12 +30,12 @@ body {
 
 /* prompt/answer box */
 #prompt-area {
-    padding-top: 30px;
+    padding-top: 10px;
 }
 
 #prompt {
     font-size: 22px;
-    margin-bottom: 8px;
+    margin: 0 0 8px;
 }
 
 #answer-input {
@@ -50,7 +51,7 @@ body {
     position: relative;
     width: 500px;
     height: 500px;
-    margin: 30px auto;
+    margin: 0 auto;
 }
 
 #bomb {
@@ -193,6 +194,7 @@ button:disabled {
     #game {
         min-height: 600px;
         overflow-x: auto;
+        border-right: 0;
     }
 
     #title {
@@ -209,6 +211,7 @@ button:disabled {
         height: 360px;
         border-left: 0;
         border-top: 2px solid #35345a;
+        position: static;
     }
 
 
@@ -265,12 +268,13 @@ button:disabled {
 }
 
 #lobby-controls {
-    margin-top: 10px;
+    margin-top: 0;
 }
 
 #lobby-message {
     color: #ff6b3d;
     min-height: 20px;
+    margin: 4px 0 0;
 }
 
 /* timer ring around bomb */
@@ -367,6 +371,7 @@ button:disabled {
 
 #attempt {
     min-height: 52px;  
+    margin: 6px 0 0;
 }
 
 /* one box per letter */
@@ -406,4 +411,18 @@ button:disabled {
 
 .tile.new {
     animation: pop 0.15s ease-out;
+}
+
+#chat-heading {
+    margin-top: 0;
+}
+
+#chat-panel {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100vh;
+    padding: 20px;
+    position: sticky;
+    top: 0;
 }
