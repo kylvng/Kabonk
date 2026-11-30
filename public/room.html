@@ -24,12 +24,22 @@
         </form>
     </div>
 
+
+
     <!-- game room -->
     <div id="room" hidden>
         <div id="game">
 
             <h1 id="title">Kab<img class="title-bomb" src="/images/bomb.svg" alt="o">nk!</h1>
 
+            <!-- shows who won for a few seconds -->
+            <div class="popup" id="winner-popup" hidden>
+                <div class="popup-box" id="winner-box">
+                    <div class="avatar" id="winner-avatar"></div>
+                    <h2 id="winner-text"></h2>
+                </div>
+            </div>
+            
             <!-- prompt/answer box -->
             <div id="prompt-area">
                 <p id="prompt"></p>

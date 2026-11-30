@@ -23,6 +23,9 @@ const attemptText = document.getElementById("attempt");
 const lastResult = document.getElementById("last-result");
 const bomb = document.getElementById("bomb");
 const game = document.getElementById("game");
+const winnerPopup = document.getElementById("winner-popup");
+const winnerAvatar = document.getElementById("winner-avatar");
+const winnerText = document.getElementById("winner-text");
 
 // this HAS to match size in room.css
 const CENTER = 250;       // middle of the "invisible" box
@@ -496,7 +499,14 @@ if (needsName) {
     });
 
     socket.on("game-over", ({ winnerName }) => {
-        lobbyMessage.textContent = winnerName + " wins!";
+        winnerAvatar.textContent = winnerName[0].toUpperCase();
+        winnerAvatar.style.backgroundColor = avatarColor(winnerName);
+        winnerText.textContent = winnerName + " wins!";
+        winnerPopup.hidden = false;
+        
+        setTimeout(() => {
+            winnerPopup.hidden = true;
+        }, 3000);
     });
 
     socket.on("word-rejected", (result) => {
