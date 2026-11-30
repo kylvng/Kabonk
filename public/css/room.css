@@ -1,7 +1,9 @@
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: "Fredoka", Arial, sans-serif;
     background-color: #1b1a2e;
+    background-image: radial-gradient(#2a2944 2px, transparent 2px);
+    background-size: 28px 28px;
     color: white;
 }
 
@@ -18,79 +20,118 @@ body {
     min-height: 100vh;
     padding-bottom: 80px;
     text-align: center;
+    border-right: 2px solid #34345a;
 }
 
 #title {
     position: absolute;
-    top: 0;
+    top: 6px;
     left: 20px;
+    margin: 0;
+    font-size: 44px;
+    font-weight: 700;
     color: #ff6b3d;
+    -webkit-text-stroke: 4px #111;
+    paint-order: stroke fill;
+    text-shadow: 0 4px 0 #111;
+    letter-spacing: 1px;
+}
+
+/* bomb replaces o in title */
+.title-bomb {
+    width: 0.95em;
+    height: 0.95em;
+    vertical-align: -0.12em;
+    filter: drop-shadow(0 4px 0 #111);
+    margin-right: -0.12em;
 }
 
 /* prompt/answer box */
 #prompt-area {
-    padding-top: 30px;
+    padding-top: 10px;
 }
 
 #prompt {
-    font-size: 22px;
-    margin-bottom: 8px;
+    display: block;
+    width: fit-content;
+    margin: 0 auto 10px;
+    padding: 2px 22px;
+    background-color: #111;
+    border: 3px solid #35345a;
+    border-radius: 16px;
+    box-shadow: 0 5px 0 #0b0b14;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+#prompt.waiting {
+    padding: 10px 22px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0;
 }
 
 #answer-input {
-    width: 220px;
-    padding: 10px;
-    font-size: 18px;
-    border-radius: 10px;
-    text-align: center;
+    opacity: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
 }
 
 /* circle of players */
 
 #circle {
     position: relative;
-    width: 400px;
-    height: 400px;
-    margin: 30px auto;
+    width: 500px;
+    height: 500px;
+    margin: 0 auto;
 }
 
 #bomb {
     position: absolute;
-    left: 160px;
-    top: 160px;
-    width: 80px;
-    height: 80px;
-    font-size: 60px;
-    line-height: 80px;
+    left: 200px;
+    top: 200px;
+    width: 100px;
+    height: 100px;
 }
 
 #arrow {
     position: absolute;
-    left: 200px;
-    top: 198px;
-    width: 95px;
-    height: 4px;
-    background-color: #ffd23f;
+    left: 250px;
+    top: 234px;
+    width: 140px;
+    height: 32px;
     transform-origin: left center;
     transition: transform 0.5s;
 }
 
 .seat {
     position: absolute;
-    width: 100px;
-    height: 64px;
-    padding-top: 6px;
-    box-sizing: border-box;
-    background-color: #35345a;
-    border: 2px solid #35345a;
-    border-radius: 14px;
+    width: 140px;
+    height: 100px;
+    font-weight: 600;
+    white-space: nowrap;
     transition: left 0.5s, top 0.5s;
     /* seats slide when someone joins */
 }
 
 /* border for your own seat */
-.you {
-    border-color: #ff6b3d;
+.you .avatar{
+    border-color: white;
+}
+
+.avatar {
+    width: 52px;
+    height: 52px;
+    line-height: 52px;
+    margin: 0 auto 4px;
+    border: 3px solid #111;
+    border-radius: 50%;
+    box-shadow: 0 4px 0 #111;
+    font-size: 26px;
+    font-weight: 700;
+    color: #111;
 }
 
 .hearts {
@@ -108,7 +149,8 @@ body {
     right: 0;
     padding: 16px 20px;
     text-align: left;
-    border-top: 2px solid #35345a;
+    border-top: 3px solid #111;
+    background-color: #22213a;
 }
 
 #invite-code {
@@ -118,7 +160,7 @@ body {
 
 #room:not([hidden]) {
     display: grid;
-    grid-template-columns: minmax(400px, 1fr) 320px;
+    grid-template-columns: minmax(500px, 1fr) 320px;
 }
 
 #back-home {
@@ -138,6 +180,7 @@ body {
     height: 100vh;
     padding: 20px;
     border-left: 2px solid #35345a;
+    background-color: #22213a;
 }
 
 #chat-messages {
@@ -165,23 +208,47 @@ body {
     grid-column: 1 / -1;
 }
 
-#chat-input,
+#chat-input {
+    min-width: 0;
+    padding: 10px;
+    font: inherit;
+    border: 3px solid #111;
+    border-radius: 12px;
+    box-shadow: 0 4px 0 #111;
+}
+
+#start-game,
 #chat-send,
 #leave-room,
 #copy-link {
     min-width: 0;
-    padding: 10px;
+    padding: 10px 18px;
     font: inherit;
-    border: 2px solid #35345a;
-    border-radius: 10px;
+    font-weight: 600;
+    color: white;
+    background-color: #4a4880;
+    border: 3px solid #111;
+    border-radius: 12px;
+    box-shadow: 0 4px 0 #111;
+    cursor: pointer;
 }
 
-#chat-send,
-#leave-room,
-#copy-link {
-    background: #35345a;
-    color: white;
-    cursor: pointer;
+#start-game {
+    padding: 8px 28px;
+    font-size: 19px;
+    background-color: #ff6b3d;
+}
+
+#leave-room {
+    background-color: #ff5c7a;
+}
+
+#start-game:active,
+#chat-send:active,
+#leave-room:active,
+#copy-link:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 #111;
 }
 
 button:disabled {
@@ -197,6 +264,7 @@ button:disabled {
     #game {
         min-height: 600px;
         overflow-x: auto;
+        border-right: 0;
     }
 
     #title {
@@ -213,6 +281,7 @@ button:disabled {
         height: 360px;
         border-left: 0;
         border-top: 2px solid #35345a;
+        position: static;
     }
 
 
@@ -226,16 +295,23 @@ button:disabled {
     width: 100%;
     height: 100%;
     background-color: rgba(0, 0, 0, 0.7);
+    z-index: 10;
 }
 
 .popup-box {
     width: 360px;
     max-width: 90%;
+    box-sizing: border-box;
     margin: 120px auto;
     padding: 30px;
     background-color: #2a2944;
     border-radius: 20px;
     text-align: center;
+    animation: winner-pop 0.4s ease-out;
+}
+
+.popup-box h2 {
+    margin-top: 0;
 }
 
 .popup-box label {
@@ -244,10 +320,14 @@ button:disabled {
 }
 
 #name-input {
-    width: 90%;
-    padding: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    font: inherit;
     font-size: 18px;
-    border-radius: 12px;
+    border: 3px solid #111;
+    border-radius: 14px;
+    box-shadow: 0 4px 0 #111;
 }
 
 #name-error {
@@ -259,20 +339,335 @@ button:disabled {
     width: 100%;
     margin-top: 20px;
     padding: 14px;
-    font-size: 18px;
-    font-weight: bold;
-    border: none;
+    font: inherit;
+    font-size: 19px;
+    font-weight: 600;
+    border: 3px solid #111;
     border-radius: 14px;
     background-color: #ff6b3d;
     color: white;
     cursor: pointer;
+    box-shadow: 0 4px 0 #111;
+}
+
+.big-button:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 #111;
 }
 
 #lobby-controls {
-    margin-top: 10px;
+    margin-top: 0;
 }
 
 #lobby-message {
     color: #ff6b3d;
     min-height: 20px;
+    margin: 4px 0 0;
+}
+
+/* timer ring around bomb */
+
+#fuse-ring {
+    position: absolute;
+    left: 175px;
+    top: 175px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: conic-gradient(#ffd23f calc(var(--time-left, 0) * 360deg), #35345a 0deg);
+}
+
+/* cover the middle with the background color, so only a thin ring is left */
+#fuse-ring::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    background-color: #1b1a2e;
+}
+
+/* ring turns red when almost out of time */
+#circle.hurry #fuse-ring {
+    background: conic-gradient(#ff5c7a calc(var(--time-left, 0) * 360deg), #35345a 0deg);
+}
+
+
+/* bomb animations */
+
+/* the bomb gently grows and shrinks when ticking */
+@keyframes tick {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+/* bomb about to blow */
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: rotate(0deg) scale(1.1);
+    }
+
+    25% {
+        transform: rotate(-10deg) scale(1.1);
+    }
+
+    75% {
+        transform: rotate(10deg) scale(1.1);
+    }
+}
+
+/* explode bomb, turns it big when timer finished */
+@keyframes boom {
+    0% {
+        transform: scale(1);
+    }
+
+    30% {
+        transform: scale(1.7);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* bomb ticking when turn */
+#bomb.ticking {
+    animation: tick 1s ease-in-out infinite;
+}
+
+/* time almost out, shake bomb fast */
+#circle.hurry #bomb.ticking {
+    animation: shake 0.3s linear infinite;
+}
+
+/* time ran out, play explosion */
+#bomb.boom {
+    animation: boom 0.6s ease-out;
+    filter: drop-shadow(0 0 14px #ff6b3d) brightness(1.5);
+}
+
+/* letter typing */
+
+#attempt {
+    min-height: 52px;  
+    margin: 6px 0 0;
+}
+
+/* one box per letter */
+.tile {
+    display: inline-block;
+    width: 36px;
+    height: 44px;
+    line-height: 44px;
+    margin: 0 3px;
+    background-color: #111;
+    border: 3px solid #111;
+    border-radius: 10px;
+    font-size: 26px;
+    font-weight: bold;
+    color: white;
+    box-shadow: 0 4px 0 #0b0b14;
+}
+
+/* letters that match the prompt get a yellow outline */
+.tile.match {
+    border-color: #ffd23f;
+}
+
+/* a new letter pops in */
+@keyframes pop {
+    0% {
+        transform: scale(0.3);
+    }
+
+    70% {
+        transform: scale(1.15);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.tile.new {
+    animation: pop 0.15s ease-out;
+}
+
+#chat-heading {
+    margin-top: 0;
+}
+
+#chat-panel {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100vh;
+    padding: 20px;
+    position: sticky;
+    top: 0;
+}
+
+/* whole word turns green when its accepted */
+#attempt.good .tile {
+    background-color: #3ccf91;
+    color: #111;
+}
+
+/* red when its rejected */
+#attempt.bad .tile {
+    background-color: #ff5c7a;
+    color: #111;
+}
+
+/* red word shakes */
+#attempt.bad {
+    animation: nope 0.3s;
+}
+
+@keyframes nope {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-8px);
+    }
+
+    75% {
+        transform: translateX(8px);
+    }
+}
+
+/* result message */
+#last-result.good,
+#last-result.bad,
+#last-result.boom {
+    display: block;
+    width: fit-content;
+    margin: 6px auto 0;
+    padding: 4px 14px;
+    border: 3px solid #111;
+    border-radius: 999px;
+    /* big number makes the ends fully round */
+    box-shadow: 0 3px 0 #111;
+    font-weight: 600;
+    color: #111;
+}
+
+#last-result.good {
+    background-color: #3ccf91;
+}
+
+#last-result.bad {
+    background-color: #ff5c7a;
+}
+
+#last-result.boom {
+    background-color: #ffd23f;
+}
+
+#last-result[hidden] {
+    display: none;
+}
+
+.heart {
+    width: 18px;
+    height: 18px;
+    margin: 0 1px;
+}
+
+/* broken heart that pops up over the seat, shakes, then falls off */
+.falling-heart {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    animation: heart-break 1.2s ease-in forwards;
+}
+
+@keyframes heart-break {
+    0% {
+        transform: scale(0.5);
+        opacity: 1;
+    }
+
+    15% {
+        transform: scale(1.3);
+    }
+
+    25% {
+        transform: scale(1.3) rotate(-12deg);
+    }
+
+    35% {
+        transform: scale(1.3) rotate(12deg);
+    }
+
+    45% {
+        transform: scale(1.3) rotate(0deg) translateY(0);
+    }
+
+    100% {
+        transform: scale(1.3) rotate(40deg) translateY(100px);
+        opacity: 0;
+    }
+}
+
+/* winner pop-up box gets outline and shadow */
+#winner-box {
+    border: 3px solid #111;
+    box-shadow: 0 6px 0 #111;
+    animation: winner-pop 0.4s ease-out;
+}
+
+/* bigger avatar for the winner */
+#winner-avatar {
+    width: 80px;
+    height: 80px;
+    line-height: 80px;
+    margin: 0 auto 12px;
+    font-size: 40px;
+}
+
+/* yellow outlined text like the title */
+#winner-text {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 700;
+    color: #ffd23f;
+    -webkit-text-stroke: 4px #111;
+    paint-order: stroke fill;
+    text-shadow: 0 4px 0 #111;
+}
+
+/* box pops in and starts small, goes big, then settles down */
+@keyframes winner-pop {
+    0% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    70% {
+        transform: scale(1.08);
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* covers game and not chat */
+#winner-popup {
+    position: absolute;
 }

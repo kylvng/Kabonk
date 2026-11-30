@@ -18,16 +18,20 @@ const copyLinkButton = document.getElementById("copy-link");
 const startButton = document.getElementById("start-game");
 const lobbyMessage = document.getElementById("lobby-message");
 const promptText = document.getElementById("prompt");
-const timerText = document.getElementById("timer");
 const answerInput = document.getElementById("answer-input");
 const attemptText = document.getElementById("attempt");
 const lastResult = document.getElementById("last-result");
+const bomb = document.getElementById("bomb");
+const game = document.getElementById("game");
+const winnerPopup = document.getElementById("winner-popup");
+const winnerAvatar = document.getElementById("winner-avatar");
+const winnerText = document.getElementById("winner-text");
 
 // this HAS to match size in room.css
-const CENTER = 200;       // middle of the "invisible" box
-const RADIUS = 150;       // how far seats are from the bomb
-const SEAT_WIDTH = 100;
-const SEAT_HEIGHT = 64;
+const CENTER = 250;       // middle of the "invisible" box
+const RADIUS = 200;       // how far seats are from the bomb
+const SEAT_WIDTH = 140;
+const SEAT_HEIGHT = 100;
 
 // what each word-rejected reason means, for the player
 const REJECT_REASONS = {
@@ -59,17 +63,37 @@ function placeSeat(seat, index, total) {
     seat.style.top = (y - SEAT_HEIGHT / 2) + "px";
 }
 
-function heartsText(hearts, id) {
+function fillHearts(line, hearts, id) {
     if (Object.keys(hearts).length === 0) {
         return ""; // lobby, no game yet
     }
     if (!(id in hearts)) {
-        return "watching"; // joined mid-game
+        line.textContent = "watching";
+        return; // joined mid-game
     }
     if (hearts[id] === 0) {
-        return "💀 out";
+        line.textContent = "out";
+        return;
     }
-    return "♥ ".repeat(hearts[id]).trim();
+
+    for (let i = 0; i < hearts[id]; i++) {
+        const heart = document.createElement("img");
+        heart.src = "/images/heart.svg";
+        heart.alt = "heart";
+        heart.classList.add("heart");
+        line.appendChild(heart);
+    }
+    
+
+}
+
+const AVATAR_COLORS = ["#ff6b3d", "#4a7dff", "#3ccf91", "#ffd23f", "#c86bff", "#ff5c7a"];
+function avatarColor(name) {
+    let total = 0;
+    for (const letter of name) {
+        total += letter.charCodeAt(0);
+    }
+    return AVATAR_COLORS[total % AVATAR_COLORS.length];
 }
 
 // draw players around the bomb
@@ -97,6 +121,11 @@ function drawPlayers(players, myId, hearts) {
 
         const seat = seats[player.id];
 
+        const avatar = document.createElement("div");
+        avatar.classList.add("avatar");
+        avatar.textContent = player.name[0].toUpperCase();
+        avatar.style.backgroundColor = avatarColor(player.name);
+
         // name on top, hearts underneath
         const nameLine = document.createElement("div");
         nameLine.textContent = player.name;
@@ -107,11 +136,35 @@ function drawPlayers(players, myId, hearts) {
 
         const heartsLine = document.createElement("div");
         heartsLine.classList.add("hearts");
-        heartsLine.textContent = heartsText(hearts, player.id);
-        seat.replaceChildren(nameLine, heartsLine);
+        fillHearts(heartsLine, hearts, player.id);
+        seat.replaceChildren(avatar, nameLine, heartsLine);
 
         placeSeat(seat, i, players.length);
     }
+}
+
+// broken heart shakes and falls
+function dropHeart(playerId) {
+    const seat = seats[playerId];
+    if (!seat) {
+        return;
+    }
+
+    const brokenHeart = document.createElement("img");
+    brokenHeart.src = "/images/brokenheart.svg";
+    brokenHeart.alt = "";
+    brokenHeart.classList.add("falling-heart");
+
+    // place hearts under players name
+    brokenHeart.style.left = (seat.offsetLeft + SEAT_WIDTH / 2 - 13) + "px";
+    brokenHeart.style.top = (seat.offsetTop + 78) + "px";
+
+    circle.appendChild(brokenHeart);
+
+    // remove it once the animation is done
+    setTimeout(() => {
+        brokenHeart.remove();
+    }, 1200);
 }
 
 function pointArrowAt(players, activeId) {
@@ -175,21 +228,31 @@ if (needsName) {
     let activeId = null;            // who has the bomb right now
     let countdown = null;           // setInterval id for the timer text
     let currentHearts = {};         // last hearts map from the server, {} in the lobby
+    let currentPrompt = "";
+    let lastLength = 0;
 
     function stopCountdown() {
         clearInterval(countdown);
         countdown = null;
-        timerText.textContent = "";
+
+        circle.style.setProperty("--time-left", 0);
+        circle.classList.remove("hurry");
+        bomb.classList.remove("ticking");
     }
 
     function startCountdown(duration) {
         stopCountdown();
         const deadline = Date.now() + duration;
-        timerText.textContent = (duration / 1000).toFixed(1) + "s";
+
+        circle.style.setProperty("--time-left", 1);
+        bomb.classList.add("ticking");
 
         countdown = setInterval(() => {
             const left = Math.max(0, deadline - Date.now());
-            timerText.textContent = (left / 1000).toFixed(1) + "s";
+
+            const fraction = left / duration;
+            circle.style.setProperty("--time-left", fraction);
+            circle.classList.toggle("hurry", fraction < 0.3);
             if (left === 0) {
                 clearInterval(countdown);
             }
@@ -200,6 +263,36 @@ if (needsName) {
         const player = currentPlayers.find((p) => p.id === id);
         return player ? player.name : "Someone";
     }
+
+    function showTiles(text) {
+        attemptText.className = "";
+        const word = text.toUpperCase();
+        const prompt = currentPrompt.toUpperCase();
+        const start = word.indexOf(prompt);
+
+        attemptText.replaceChildren();
+
+        for (let i = 0; i < word.length; i++) {
+            const tile = document.createElement("span");
+            tile.classList.add("tile");
+            tile.textContent = word[i];
+
+            // outline it if its part of the prompt
+            if (start !== -1 && i >= start && i < start + prompt.length) {
+                tile.classList.add("match");
+            }
+
+            // only pop letters that werent there before
+            if (i >= lastLength) {
+                tile.classList.add("new");
+            }
+
+            attemptText.appendChild(tile);
+        }
+
+        lastLength = word.length;
+    }
+
 
     socket.on("connect", () => {
         if (leaving) return;
@@ -222,7 +315,10 @@ if (needsName) {
         inviteCode.textContent = code;
         currentPlayers = players;
         if (status === "lobby") {
+            promptText.classList.add("waiting");
             currentHearts = {};
+            attemptText.hidden = true;
+            lastResult.hidden = true;
         }
         drawPlayers(players, playerId, currentHearts);
 
@@ -231,6 +327,7 @@ if (needsName) {
             lastResult.textContent = "";
             activeId = null;
             stopCountdown();
+            bomb.src = "/images/bomb.svg";
             answerInput.disabled = true;
             answerInput.value = "";
             promptText.textContent = "Waiting for the host to start";
@@ -303,7 +400,7 @@ if (needsName) {
         navigator.clipboard.writeText(link)
             .then(() => { copyLinkButton.textContent = "Copied!"; })
             .catch(() => { copyLinkButton.textContent = "Copy failed"; });
-        
+
         setTimeout(() => {
             copyLinkButton.textContent = "Copy invite link";
         }, 2000);
@@ -325,8 +422,14 @@ if (needsName) {
         if (answerInput.disabled) {
             return;
         }
-
+        showTiles(answerInput.value);
         socket.emit("typing", { text: answerInput.value });
+    });
+
+    game.addEventListener("click", () => {
+        if (!answerInput.disabled) {
+            answerInput.focus();
+        }
     });
 
     socket.on("start-error", ({ message }) => {
@@ -335,10 +438,15 @@ if (needsName) {
 
     socket.on("turn-start", (turn) => {
         activeId = turn.activeId;
-        attemptText.textContent = "";
+        attemptText.hidden = false;
+        lastResult.hidden = false;
+        currentPrompt = turn.prompt;
+        lastLength = 0;
         promptText.textContent = turn.prompt.toUpperCase();
+        promptText.classList.remove("waiting");
         pointArrowAt(currentPlayers, activeId);
         startCountdown(turn.duration);
+        bomb.src = "/images/litbomb.svg";
         currentHearts = turn.hearts;
         drawPlayers(currentPlayers, playerId, currentHearts);
 
@@ -356,26 +464,56 @@ if (needsName) {
             return;
         }
 
-        attemptText.textContent = nameOf(typed.playerId) + ": " + typed.text.toUpperCase();
+        showTiles(typed.text);
     })
 
     socket.on("word-accepted", (result) => {
-        lastResult.textContent = nameOf(result.playerId) + " played " + result.word.toUpperCase() + " ✓";
+        attemptText.className = "good";
+        lastResult.className = "good";
+        lastResult.textContent = nameOf(result.playerId) + " played " + result.word.toUpperCase();
+
+        //clear word after it has been accepted
+        setTimeout(() => {
+            if (attemptText.className === "good") {
+                attemptText.replaceChildren();
+                attemptText.className = "";
+            }
+        }, 1000);
     });
 
     socket.on("bomb-exploded", (boom) => {
         currentHearts = boom.hearts;
         drawPlayers(currentPlayers, playerId, currentHearts);
-        lastResult.textContent = "💥 " + nameOf(boom.playerId) + " lost a heart";
+        dropHeart(boom.playerId);
+        lastResult.className = "boom";
+        lastResult.textContent = nameOf(boom.playerId) + " lost a heart";
+        attemptText.replaceChildren();
+        attemptText.className = "";
+
+        bomb.classList.remove("ticking");
+        circle.classList.remove("hurry");
+        bomb.classList.add("boom");
+        setTimeout(() => {
+            bomb.classList.remove("boom");
+        }, 600);
     });
 
     socket.on("game-over", ({ winnerName }) => {
-        lobbyMessage.textContent = winnerName + " wins!";
+        winnerAvatar.textContent = winnerName[0].toUpperCase();
+        winnerAvatar.style.backgroundColor = avatarColor(winnerName);
+        winnerText.textContent = winnerName + " wins!";
+        winnerPopup.hidden = false;
+        
+        setTimeout(() => {
+            winnerPopup.hidden = true;
+        }, 3000);
     });
 
     socket.on("word-rejected", (result) => {
         const why = REJECT_REASONS[result.reason] || result.reason;
-        lastResult.textContent = nameOf(result.playerId) + ": " + result.word.toUpperCase() + " ✗ (" + why + ")";
+        attemptText.className = "bad";
+        lastResult.className = "bad";
+        lastResult.textContent = result.word.toUpperCase() + ": " + why;
 
         if (result.playerId === playerId) {
             answerInput.select(); // highlight it so typing replaces it
@@ -386,4 +524,5 @@ if (needsName) {
     socket.on("join-error", ({ message }) => showStatus(message));
     socket.on("disconnect", () => showStatus("Reconnecting to the room..."));
     socket.on("connect_error", () => showStatus("Reconnecting to the room..."));
+
 }

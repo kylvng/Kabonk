@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kabonk! Game Room</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
     <link rel="stylesheet" href="/css/room.css">
 </head>
 
@@ -23,16 +24,25 @@
         </form>
     </div>
 
+
+
     <!-- game room -->
     <div id="room" hidden>
         <div id="game">
 
-            <h1 id="title">Kabonk!</h1>
+            <h1 id="title">Kab<img class="title-bomb" src="/images/bomb.svg" alt="o">nk!</h1>
 
+            <!-- shows who won for a few seconds -->
+            <div class="popup" id="winner-popup" hidden>
+                <div class="popup-box" id="winner-box">
+                    <div class="avatar" id="winner-avatar"></div>
+                    <h2 id="winner-text"></h2>
+                </div>
+            </div>
+            
             <!-- prompt/answer box -->
             <div id="prompt-area">
                 <p id="prompt"></p>
-                <p id="timer"></p>
                 <input id="answer-input" type="text" placeholder="Type here" autocomplete="off" disabled>
 
                 <p id="attempt"></p>
@@ -46,8 +56,9 @@
 
             <!-- players sitting in a circle-->
             <div id="circle">
-                <div id="arrow" hidden></div>
-                <div id="bomb">💣</div>
+                <img id="arrow" src="/images/arrow.svg" alt="" hidden>
+                <div id="fuse-ring"></div>
+                <img id="bomb" src="/images/bomb.svg" alt="bomb">
             </div>
 
             <div id="bottom-bar">
