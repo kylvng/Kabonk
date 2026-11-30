@@ -18,14 +18,14 @@ const copyLinkButton = document.getElementById("copy-link");
 const startButton = document.getElementById("start-game");
 const lobbyMessage = document.getElementById("lobby-message");
 const promptText = document.getElementById("prompt");
-const timerText = document.getElementById("timer");
 const answerInput = document.getElementById("answer-input");
 const attemptText = document.getElementById("attempt");
 const lastResult = document.getElementById("last-result");
+const bomb = document.getElementById("bomb");
 
 // this HAS to match size in room.css
-const CENTER = 200;       // middle of the "invisible" box
-const RADIUS = 150;       // how far seats are from the bomb
+const CENTER = 250;       // middle of the "invisible" box
+const RADIUS = 200;       // how far seats are from the bomb
 const SEAT_WIDTH = 100;
 const SEAT_HEIGHT = 64;
 
@@ -179,17 +179,25 @@ if (needsName) {
     function stopCountdown() {
         clearInterval(countdown);
         countdown = null;
-        timerText.textContent = "";
+
+        circle.style.setProperty("--time-left", 0);
+        circle.classList.remove("hurry");
+        bomb.classList.remove("ticking");
     }
 
     function startCountdown(duration) {
         stopCountdown();
         const deadline = Date.now() + duration;
-        timerText.textContent = (duration / 1000).toFixed(1) + "s";
+
+        circle.style.setProperty("--time-left", 1);
+        bomb.classList.add("ticking");
 
         countdown = setInterval(() => {
             const left = Math.max(0, deadline - Date.now());
-            timerText.textContent = (left / 1000).toFixed(1) + "s";
+
+            const fraction = left / duration;
+            circle.style.setProperty("--time-left", fraction);
+            circle.classList.toggle("hurry", fraction < 0.3);
             if (left === 0) {
                 clearInterval(countdown);
             }
@@ -231,6 +239,7 @@ if (needsName) {
             lastResult.textContent = "";
             activeId = null;
             stopCountdown();
+            bomb.src = "/images/bomb.svg";
             answerInput.disabled = true;
             answerInput.value = "";
             promptText.textContent = "Waiting for the host to start";
@@ -303,7 +312,7 @@ if (needsName) {
         navigator.clipboard.writeText(link)
             .then(() => { copyLinkButton.textContent = "Copied!"; })
             .catch(() => { copyLinkButton.textContent = "Copy failed"; });
-        
+
         setTimeout(() => {
             copyLinkButton.textContent = "Copy invite link";
         }, 2000);
@@ -339,6 +348,7 @@ if (needsName) {
         promptText.textContent = turn.prompt.toUpperCase();
         pointArrowAt(currentPlayers, activeId);
         startCountdown(turn.duration);
+        bomb.src="/images/litbomb.svg";
         currentHearts = turn.hearts;
         drawPlayers(currentPlayers, playerId, currentHearts);
 
@@ -367,6 +377,13 @@ if (needsName) {
         currentHearts = boom.hearts;
         drawPlayers(currentPlayers, playerId, currentHearts);
         lastResult.textContent = "💥 " + nameOf(boom.playerId) + " lost a heart";
+
+        bomb.classList.remove("ticking");
+        circle.classList.remove("hurry");
+        bomb.classList.add("boom");
+        setTimeout(() => {
+            bomb.classList.remove("boom");
+        }, 600);
     });
 
     socket.on("game-over", ({ winnerName }) => {

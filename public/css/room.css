@@ -49,28 +49,25 @@ body {
 
 #circle {
     position: relative;
-    width: 400px;
-    height: 400px;
+    width: 500px;
+    height: 500px;
     margin: 30px auto;
 }
 
 #bomb {
     position: absolute;
-    left: 160px;
-    top: 160px;
-    width: 80px;
-    height: 80px;
-    font-size: 60px;
-    line-height: 80px;
+    left: 200px;
+    top: 200px;
+    width: 100px;
+    height: 100px;
 }
 
 #arrow {
     position: absolute;
-    left: 200px;
-    top: 198px;
-    width: 95px;
-    height: 4px;
-    background-color: #ffd23f;
+    left: 250px;
+    top: 234px;
+    width: 140px;
+    height: 32px;
     transform-origin: left center;
     transition: transform 0.5s;
 }
@@ -118,7 +115,7 @@ body {
 
 #room:not([hidden]) {
     display: grid;
-    grid-template-columns: minmax(400px, 1fr) 320px;
+    grid-template-columns: minmax(500px, 1fr) 320px;
 }
 
 #back-home {
@@ -275,4 +272,94 @@ button:disabled {
 #lobby-message {
     color: #ff6b3d;
     min-height: 20px;
+}
+
+/* timer ring around bomb */
+
+#fuse-ring {
+    position: absolute;
+    left: 175px;
+    top: 175px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: conic-gradient(#ffd23f calc(var(--time-left, 0) * 360deg), #35345a 0deg);
+}
+
+/* cover the middle with the background color, so only a thin ring is left */
+#fuse-ring::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    background-color: #1b1a2e;
+}
+
+/* ring turns red when almost out of time */
+#circle.hurry #fuse-ring {
+    background: conic-gradient(#ff5c7a calc(var(--time-left, 0) * 360deg), #35345a 0deg);
+}
+
+
+/* bomb animations */
+
+/* the bomb gently grows and shrinks when ticking */
+@keyframes tick {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+/* bomb about to blow */
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: rotate(0deg) scale(1.1);
+    }
+
+    25% {
+        transform: rotate(-10deg) scale(1.1);
+    }
+
+    75% {
+        transform: rotate(10deg) scale(1.1);
+    }
+}
+
+/* explode bomb, turns it big when timer finished */
+@keyframes boom {
+    0% {
+        transform: scale(1);
+    }
+
+    30% {
+        transform: scale(1.7);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* bomb ticking when turn */
+#bomb.ticking {
+    animation: tick 1s ease-in-out infinite;
+}
+
+/* time almost out, shake bomb fast */
+#circle.hurry #bomb.ticking {
+    animation: shake 0.3s linear infinite;
+}
+
+/* time ran out, play explosion */
+#bomb.boom {
+    animation: boom 0.6s ease-out;
+    filter: drop-shadow(0 0 14px #ff6b3d) brightness(1.5);
 }

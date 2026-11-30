@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- fuse cap -->
+  <rect x="58" y="14" width="18" height="16" rx="3" fill="#2a2944" stroke="#111" stroke-width="3" transform="rotate(35 67 22)"/>
+  <!-- fuse string (not lit yet) -->
+  <path d="M72 14 Q78 6 84 8" fill="none" stroke="#c9a46a" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- bomb body, shadow, and shine -->
+  <circle cx="46" cy="58" r="36" fill="#35345a" stroke="#111" stroke-width="4"/>
+  <path d="M14 66 A36 36 0 0 0 78 66 A40 30 0 0 1 14 66 Z" fill="#26254a"/>
+  <ellipse cx="34" cy="42" rx="9" ry="5.5" fill="#ffffff" transform="rotate(-30 34 42)"/>
+  <circle cx="25" cy="52" r="3" fill="#ffffff"/>
+</svg>
