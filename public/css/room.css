@@ -108,20 +108,30 @@ body {
 
 .seat {
     position: absolute;
-    width: 100px;
-    height: 64px;
-    padding-top: 6px;
-    box-sizing: border-box;
-    background-color: #35345a;
-    border: 2px solid #35345a;
-    border-radius: 14px;
+    width: 140px;
+    height: 100px;
+    font-weight: 600;
+    white-space: nowrap;
     transition: left 0.5s, top 0.5s;
     /* seats slide when someone joins */
 }
 
 /* border for your own seat */
-.you {
-    border-color: #ff6b3d;
+.you .avatar{
+    border-color: white;
+}
+
+.avatar {
+    width: 52px;
+    height: 52px;
+    line-height: 52px;
+    margin: 0 auto 4px;
+    border: 3px solid #111;
+    border-radius: 50%;
+    box-shadow: 0 4px 0 #111;
+    font-size: 26px;
+    font-weight: 700;
+    color: #111;
 }
 
 .hearts {

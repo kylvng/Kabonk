@@ -27,8 +27,8 @@ const game = document.getElementById("game");
 // this HAS to match size in room.css
 const CENTER = 250;       // middle of the "invisible" box
 const RADIUS = 200;       // how far seats are from the bomb
-const SEAT_WIDTH = 100;
-const SEAT_HEIGHT = 64;
+const SEAT_WIDTH = 140;
+const SEAT_HEIGHT = 100;
 
 // what each word-rejected reason means, for the player
 const REJECT_REASONS = {
@@ -71,6 +71,16 @@ function heartsText(hearts, id) {
         return "💀 out";
     }
     return "♥ ".repeat(hearts[id]).trim();
+
+}
+
+const AVATAR_COLORS = ["#ff6b3d", "#4a7dff", "#3ccf91", "#ffd23f", "#c86bff", "#ff5c7a"];
+function avatarColor(name) {
+    let total = 0;
+    for (const letter of name) {
+        total += letter.charCodeAt(0);
+    }
+    return AVATAR_COLORS[total % AVATAR_COLORS.length];
 }
 
 // draw players around the bomb
@@ -98,6 +108,11 @@ function drawPlayers(players, myId, hearts) {
 
         const seat = seats[player.id];
 
+        const avatar = document.createElement("div");
+        avatar.classList.add("avatar");
+        avatar.textContent = player.name[0].toUpperCase();
+        avatar.style.backgroundColor = avatarColor(player.name);
+
         // name on top, hearts underneath
         const nameLine = document.createElement("div");
         nameLine.textContent = player.name;
@@ -109,7 +124,7 @@ function drawPlayers(players, myId, hearts) {
         const heartsLine = document.createElement("div");
         heartsLine.classList.add("hearts");
         heartsLine.textContent = heartsText(hearts, player.id);
-        seat.replaceChildren(nameLine, heartsLine);
+        seat.replaceChildren(avatar, nameLine, heartsLine);
 
         placeSeat(seat, i, players.length);
     }
@@ -264,6 +279,8 @@ if (needsName) {
         if (status === "lobby") {
             promptText.classList.add("waiting");
             currentHearts = {};
+            attemptText.hidden = true;
+            lastResult.hidden = true;
         }
         drawPlayers(players, playerId, currentHearts);
 
@@ -384,6 +401,8 @@ if (needsName) {
     socket.on("turn-start", (turn) => {
         activeId = turn.activeId;
         attemptText.textContent = "";
+        attemptText.hidden = false;
+        lastResult.hidden = false;
         currentPrompt = turn.prompt;
         lastLength = 0;
         promptText.textContent = turn.prompt.toUpperCase();
