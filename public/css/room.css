@@ -38,11 +38,10 @@ body {
 }
 
 #answer-input {
-    width: 220px;
-    padding: 10px;
-    font-size: 18px;
-    border-radius: 10px;
-    text-align: center;
+    opacity: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
 }
 
 /* circle of players */
@@ -362,4 +361,49 @@ button:disabled {
 #bomb.boom {
     animation: boom 0.6s ease-out;
     filter: drop-shadow(0 0 14px #ff6b3d) brightness(1.5);
+}
+
+/* letter typing */
+
+#attempt {
+    min-height: 52px;  
+}
+
+/* one box per letter */
+.tile {
+    display: inline-block;
+    width: 36px;
+    height: 44px;
+    line-height: 44px;
+    margin: 0 3px;
+    background-color: #111;
+    border: 3px solid #111;
+    border-radius: 10px;
+    font-size: 26px;
+    font-weight: bold;
+    color: white;
+}
+
+/* letters that match the prompt get a yellow outline */
+.tile.match {
+    border-color: #ffd23f;
+}
+
+/* a new letter pops in */
+@keyframes pop {
+    0% {
+        transform: scale(0.3);
+    }
+
+    70% {
+        transform: scale(1.15);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.tile.new {
+    animation: pop 0.15s ease-out;
 }

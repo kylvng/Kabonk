@@ -22,6 +22,7 @@ const answerInput = document.getElementById("answer-input");
 const attemptText = document.getElementById("attempt");
 const lastResult = document.getElementById("last-result");
 const bomb = document.getElementById("bomb");
+const game = document.getElementById("game");
 
 // this HAS to match size in room.css
 const CENTER = 250;       // middle of the "invisible" box
@@ -175,6 +176,8 @@ if (needsName) {
     let activeId = null;            // who has the bomb right now
     let countdown = null;           // setInterval id for the timer text
     let currentHearts = {};         // last hearts map from the server, {} in the lobby
+    let currentPrompt = "";
+    let lastLength = 0;
 
     function stopCountdown() {
         clearInterval(countdown);
@@ -208,6 +211,35 @@ if (needsName) {
         const player = currentPlayers.find((p) => p.id === id);
         return player ? player.name : "Someone";
     }
+
+    function showTiles(text) {
+        const word = text.toUpperCase();
+        const prompt = currentPrompt.toUpperCase();
+        const start = word.indexOf(prompt);
+
+        attemptText.replaceChildren();
+
+        for (let i = 0; i < word.length; i++) {
+            const tile = document.createElement("span");
+            tile.classList.add("tile");
+            tile.textContent = word[i];
+
+            // outline it if its part of the prompt
+            if (start !== -1 && i >= start && i < start + prompt.length) {
+                tile.classList.add("match");
+            }
+
+            // only pop letters that werent there before
+            if (i >= lastLength) {
+                tile.classList.add("new");
+            }
+
+            attemptText.appendChild(tile);
+        }
+
+        lastLength = word.length;
+    }
+
 
     socket.on("connect", () => {
         if (leaving) return;
@@ -334,8 +366,14 @@ if (needsName) {
         if (answerInput.disabled) {
             return;
         }
-
+        showTiles(answerInput.value);
         socket.emit("typing", { text: answerInput.value });
+    });
+
+    game.addEventListener("click", () => {
+        if (!answerInput.disabled) {
+            answerInput.focus();
+        }
     });
 
     socket.on("start-error", ({ message }) => {
@@ -345,10 +383,12 @@ if (needsName) {
     socket.on("turn-start", (turn) => {
         activeId = turn.activeId;
         attemptText.textContent = "";
+        currentPrompt = turn.prompt;
+        lastLength = 0;
         promptText.textContent = turn.prompt.toUpperCase();
         pointArrowAt(currentPlayers, activeId);
         startCountdown(turn.duration);
-        bomb.src="/images/litbomb.svg";
+        bomb.src = "/images/litbomb.svg";
         currentHearts = turn.hearts;
         drawPlayers(currentPlayers, playerId, currentHearts);
 
@@ -366,7 +406,7 @@ if (needsName) {
             return;
         }
 
-        attemptText.textContent = nameOf(typed.playerId) + ": " + typed.text.toUpperCase();
+        showTiles(typed.text);
     })
 
     socket.on("word-accepted", (result) => {
@@ -403,4 +443,5 @@ if (needsName) {
     socket.on("join-error", ({ message }) => showStatus(message));
     socket.on("disconnect", () => showStatus("Reconnecting to the room..."));
     socket.on("connect_error", () => showStatus("Reconnecting to the room..."));
+
 }
