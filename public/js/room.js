@@ -140,6 +140,30 @@ function drawPlayers(players, myId, hearts) {
     }
 }
 
+// broken heart shakes and falls
+function dropHeart(playerId) {
+    const seat = seats[playerId];
+    if (!seat) {
+        return;
+    }
+
+    const brokenHeart = document.createElement("img");
+    brokenHeart.src = "/images/brokenheart.svg";
+    brokenHeart.alt = "";
+    brokenHeart.classList.add("falling-heart");
+
+    // place hearts under players name
+    brokenHeart.style.left = (seat.offsetLeft + SEAT_WIDTH / 2 - 13) + "px";
+    brokenHeart.style.top = (seat.offsetTop + 78) + "px";
+
+    circle.appendChild(brokenHeart);
+
+    // remove it once the animation is done
+    setTimeout(() => {
+        brokenHeart.remove();
+    }, 1200);
+}
+
 function pointArrowAt(players, activeId) {
     const index = players.findIndex((player) => player.id === activeId);
     if (index === -1) {
@@ -457,6 +481,7 @@ if (needsName) {
     socket.on("bomb-exploded", (boom) => {
         currentHearts = boom.hearts;
         drawPlayers(currentPlayers, playerId, currentHearts);
+        dropHeart(boom.playerId);
         lastResult.className = "boom";
         lastResult.textContent = nameOf(boom.playerId) + " lost a heart";
         attemptText.replaceChildren();

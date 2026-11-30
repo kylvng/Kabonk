@@ -568,3 +568,39 @@ button:disabled {
     height: 18px;
     margin: 0 1 px;
 }
+
+/* broken heart that pops up over the seat, shakes, then falls off */
+.falling-heart {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    animation: heart-break 1.2s ease-in forwards;
+}
+
+@keyframes heart-break {
+    0% {
+        transform: scale(0.5);
+        opacity: 1;
+    }
+
+    15% {
+        transform: scale(1.3);
+    }
+
+    25% {
+        transform: scale(1.3) rotate(-12deg);
+    }
+
+    35% {
+        transform: scale(1.3) rotate(12deg);
+    }
+
+    45% {
+        transform: scale(1.3) rotate(0deg) translateY(0);
+    }
+
+    100% {
+        transform: scale(1.3) rotate(40deg) translateY(100px);
+        opacity: 0;
+    }
+}
