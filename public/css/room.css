@@ -497,3 +497,68 @@ button:disabled {
     position: sticky;
     top: 0;
 }
+
+/* whole word turns green when its accepted */
+#attempt.good .tile {
+    background-color: #3ccf91;
+    color: #111;
+}
+
+/* red when its rejected */
+#attempt.bad .tile {
+    background-color: #ff5c7a;
+    color: #111;
+}
+
+/* red word shakes */
+#attempt.bad {
+    animation: nope 0.3s;
+}
+
+@keyframes nope {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-8px);
+    }
+
+    75% {
+        transform: translateX(8px);
+    }
+}
+
+/* result message */
+#last-result.good,
+#last-result.bad,
+#last-result.boom {
+    display: block;
+    width: fit-content;
+    margin: 6px auto 0;
+    padding: 4px 14px;
+    border: 3px solid #111;
+    border-radius: 999px;
+    /* big number makes the ends fully round */
+    box-shadow: 0 3px 0 #111;
+    font-weight: 600;
+    color: #111;
+}
+
+#last-result.good {
+    background-color: #3ccf91;
+}
+
+#last-result.bad {
+    background-color: #ff5c7a;
+}
+
+#last-result.boom {
+    background-color: #ffd23f;
+}
+
+#last-result[hidden] {
+    display: none;
+}

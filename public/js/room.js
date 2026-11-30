@@ -228,6 +228,7 @@ if (needsName) {
     }
 
     function showTiles(text) {
+        attemptText.className = "";
         const word = text.toUpperCase();
         const prompt = currentPrompt.toUpperCase();
         const start = word.indexOf(prompt);
@@ -400,7 +401,6 @@ if (needsName) {
 
     socket.on("turn-start", (turn) => {
         activeId = turn.activeId;
-        attemptText.textContent = "";
         attemptText.hidden = false;
         lastResult.hidden = false;
         currentPrompt = turn.prompt;
@@ -431,13 +431,26 @@ if (needsName) {
     })
 
     socket.on("word-accepted", (result) => {
-        lastResult.textContent = nameOf(result.playerId) + " played " + result.word.toUpperCase() + " ✓";
+        attemptText.className = "good";
+        lastResult.className = "good";
+        lastResult.textContent = nameOf(result.playerId) + " played " + result.word.toUpperCase();
+
+        //clear word after it has been accepted
+        setTimeout(() => {
+            if (attemptText.className === "good") {
+                attemptText.replaceChildren();
+                attemptText.className = "";
+            }
+        }, 1000);
     });
 
     socket.on("bomb-exploded", (boom) => {
         currentHearts = boom.hearts;
         drawPlayers(currentPlayers, playerId, currentHearts);
-        lastResult.textContent = "💥 " + nameOf(boom.playerId) + " lost a heart";
+        lastResult.className = "boom";
+        lastResult.textContent = nameOf(boom.playerId) + " lost a heart";
+        attemptText.replaceChildren();
+        attemptText.className = "";
 
         bomb.classList.remove("ticking");
         circle.classList.remove("hurry");
@@ -453,7 +466,9 @@ if (needsName) {
 
     socket.on("word-rejected", (result) => {
         const why = REJECT_REASONS[result.reason] || result.reason;
-        lastResult.textContent = nameOf(result.playerId) + ": " + result.word.toUpperCase() + " ✗ (" + why + ")";
+        attemptText.className = "bad";
+        lastResult.className = "bad";
+        lastResult.textContent = result.word.toUpperCase() + ": " + why;
 
         if (result.playerId === playerId) {
             answerInput.select(); // highlight it so typing replaces it
