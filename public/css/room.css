@@ -123,7 +123,8 @@ body {
     right: 0;
     padding: 16px 20px;
     text-align: left;
-    border-top: 2px solid #35345a;
+    border-top: 3px solid #111;
+    background-color: #22213a;
 }
 
 #invite-code {
@@ -181,23 +182,47 @@ body {
     grid-column: 1 / -1;
 }
 
-#chat-input,
+#chat-input {
+    min-width: 0;
+    padding: 10px;
+    font: inherit;
+    border: 3px solid #111;
+    border-radius: 12px;
+    box-shadow: 0 4px 0 #111;
+}
+
+#start-game,
 #chat-send,
 #leave-room,
 #copy-link {
     min-width: 0;
-    padding: 10px;
+    padding: 10px 18px;
     font: inherit;
-    border: 2px solid #35345a;
-    border-radius: 10px;
+    font-weight: 600;
+    color: white;
+    background-color: #4a4880;
+    border: 3px solid #111;
+    border-radius: 12px;
+    box-shadow: 0 4px 0 #111;
+    cursor: pointer;
 }
 
-#chat-send,
-#leave-room,
-#copy-link {
-    background: #35345a;
-    color: white;
-    cursor: pointer;
+#start-game {
+    padding: 8px 28px;
+    font-size: 19px;
+    background-color: #ff6b3d;
+}
+
+#leave-room {
+    background-color: #ff5c7a;
+}
+
+#start-game:active,
+#chat-send:active,
+#leave-room:active,
+#copy-link:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 #111;
 }
 
 button:disabled {
