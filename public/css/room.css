@@ -562,3 +562,9 @@ button:disabled {
 #last-result[hidden] {
     display: none;
 }
+
+.heart {
+    width: 18px;
+    height: 18px;
+    margin: 0 1 px;
+}

@@ -60,17 +60,27 @@ function placeSeat(seat, index, total) {
     seat.style.top = (y - SEAT_HEIGHT / 2) + "px";
 }
 
-function heartsText(hearts, id) {
+function fillHearts(line, hearts, id) {
     if (Object.keys(hearts).length === 0) {
         return ""; // lobby, no game yet
     }
     if (!(id in hearts)) {
-        return "watching"; // joined mid-game
+        line.textContent = "watching";
+        return; // joined mid-game
     }
     if (hearts[id] === 0) {
-        return "💀 out";
+        line.textContent = "out";
+        return;
     }
-    return "♥ ".repeat(hearts[id]).trim();
+
+    for (let i = 0; i < hearts[id]; i++) {
+        const heart = document.createElement("img");
+        heart.src = "/images/heart.svg";
+        heart.alt = "heart";
+        heart.classList.add("heart");
+        line.appendChild(heart);
+    }
+    
 
 }
 
@@ -123,7 +133,7 @@ function drawPlayers(players, myId, hearts) {
 
         const heartsLine = document.createElement("div");
         heartsLine.classList.add("hearts");
-        heartsLine.textContent = heartsText(hearts, player.id);
+        fillHearts(heartsLine, hearts, player.id);
         seat.replaceChildren(avatar, nameLine, heartsLine);
 
         placeSeat(seat, i, players.length);
