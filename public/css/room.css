@@ -25,9 +25,25 @@ body {
 
 #title {
     position: absolute;
-    top: 0;
+    top: 6px;
     left: 20px;
+    margin: 0;
+    font-size: 44px;
+    font-weight: 700;
     color: #ff6b3d;
+    -webkit-text-stroke: 4px #111;
+    paint-order: stroke fill;
+    text-shadow: 0 4px 0 #111;
+    letter-spacing: 1px;
+}
+
+/* bomb replaces o in title */
+.title-bomb {
+    width: 0.95em;
+    height: 0.95em;
+    vertical-align: -0.12em;
+    filter: drop-shadow(0 4px 0 #111);
+    margin-right: -0.12em;
 }
 
 /* prompt/answer box */
