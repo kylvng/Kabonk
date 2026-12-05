@@ -145,6 +145,19 @@ io.on('connection', (socket) => {
         socket.data.playerId = playerId;
 
         io.to(code).emit("room-update", room);
+
+        const game = games.get(code);
+        if (game && game.deadline) {
+            const timeLeft = game.deadline - Date.now();
+            if (timeLeft > 0) {
+                socket.emit("turn-start", {
+                    activeId: game.activeId,
+                    prompt: game.prompt,
+                    duration: timeLeft,
+                    hearts: game.hearts
+                });
+            }
+        }
     });
 
     socket.on("leave-room", (reply) => {
