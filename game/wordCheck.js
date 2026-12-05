@@ -12,6 +12,9 @@ function checkWord(input, prompt, validWords, usedWords) {
     if (!word.includes(normalize(prompt))) {
         return { valid: false, reason: "missing-letters" };
     }
+    if (word === normalize(prompt)) {
+        return {valid: false, reason: "just-the-prompt"};
+    }
     if (!validWords.has(word)) {
         return { valid: false, reason: "not-a-word" };
     }
