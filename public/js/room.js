@@ -37,7 +37,8 @@ const SEAT_HEIGHT = 100;
 const REJECT_REASONS = {
     "missing-letters": "doesn't have the letters",
     "not-a-word": "not a word",
-    "already-used": "already used"
+    "already-used": "already used",
+    "just-the-prompt": "can't just use the prompt"
 };
 
 // remembers each player's seat element, so seats can slide
