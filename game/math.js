@@ -1,15 +1,22 @@
 const LEVELS = {
     easy: { number: 10, factor: 5 },
     medium: { number: 25, factor: 10 },
-    hard: { number: 100, factor: 12 }
+    hard: { number: 100, factor: 12 },
+    advanced: { number: 500, factor: 25 },
+    expert: { number: 1000, factor: 50 }
 };
 
 function randomWhole(max) {
     return Math.floor(Math.random() * (max + 1));
 }
 
-function createMathQuestion(tier = "easy") {
-    const limits = LEVELS[tier] || LEVELS.easy;
+function createMathQuestion(tier = "easy", correctAnswers = 0) {
+    let limits = LEVELS[tier] || LEVELS.easy;
+    if (correctAnswers >= 75) {
+        limits = LEVELS.expert;
+    } else if (correctAnswers >= 50) {
+        limits = LEVELS.advanced;
+    }
     const operation = randomWhole(3);
     const max = operation < 2 ? limits.number : limits.factor;
     const first = randomWhole(max);

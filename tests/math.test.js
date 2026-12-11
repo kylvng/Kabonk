@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { createMathQuestion, checkMathAnswer } = require("../game/math");
 
 test("all operations produce correct whole-number answers at every difficulty", (t) => {
-    const numberLimits = { easy: 10, medium: 25, hard: 100 };
+    const numberLimits = { easy: 10, medium: 25, hard: 100, advanced: 500, expert: 1000 };
     for (const tier of Object.keys(numberLimits)) {
         for (let operation = 0; operation < 4; operation++) {
             const values = [operation / 4, 0.9, 0.4];
@@ -29,6 +29,18 @@ test("all operations produce correct whole-number answers at every difficulty", 
             }
             if (symbol === "÷") assert.ok(b > 0);
         }
+    }
+});
+
+test("later rounds increase question ranges after 50 and 75 correct answers", (t) => {
+    for (const [turn, limit] of [[49, 100], [50, 500], [74, 500], [75, 1000], [100, 1000]]) {
+        const values = [0, 1 - Number.EPSILON, 1 - Number.EPSILON];
+        const random = t.mock.method(Math, "random", () => values.shift());
+        assert.deepEqual(createMathQuestion("hard", turn), {
+            prompt: `${limit} + ${limit}`,
+            answer: limit * 2
+        });
+        random.mock.restore();
     }
 });
 
