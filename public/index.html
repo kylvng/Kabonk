@@ -29,13 +29,14 @@
             <button type="button" class="close-button" id="create-room-close">X</button>
             <h2>Create Room</h2>
             <input type="hidden" name="mode" value="create">
+            <input type="hidden" id="game-mode" name="gameMode" value="word">
             <label for="create-name-input">Your name</label>
             <input class="player-name-input" id="create-name-input" name="name" maxlength="20" required>
             <p>Choose a game mode</p>
 
             <div id="mode-grid">
-                <button type="button" class="mode selected">Word Bomb</button>
-                <button type="button" class="mode" disabled>Coming Soon</button>
+                <button type="button" class="mode selected" data-game-mode="word" aria-pressed="true">Word Bomb</button>
+                <button type="button" class="mode" data-game-mode="math" aria-pressed="false">Math</button>
                 <button type="button" class="mode" disabled>Coming Soon</button>
                 <button type="button" class="mode" disabled>Coming Soon</button>
             </div>
@@ -74,9 +75,9 @@
 
             <ol>
                 <li>Create a room and share the code, or join a friend's room.</li>
-                <li>When it's your turn, a group of letters appears (like STR).</li>
-                <li>Type a real word that contains those letters (like STRING) before the bomb explodes.</li>
-                <li>Words can't be repeated until someone loses a life.</li>
+                <li>In Word Bomb, type a real word containing the prompt's letters before the bomb explodes.</li>
+                <li>Words can't be repeated until someone loses a life and the prompt changes.</li>
+                <li>In Math, solve the arithmetic question and enter a whole-number answer. Answers are zero or above, and division always divides exactly.</li>
                 <li>The bomb gets faster each turn. If the timer runs and the bomb explodes, you lose a heart.</li>
                 <li>Lose all your hearts and you spectate. Last player standing wins!</li>
             </ol>

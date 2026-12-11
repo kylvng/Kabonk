@@ -51,8 +51,11 @@ for (const button of modeButtons) {
     button.addEventListener("click", () => {
         for (const eachButton of modeButtons) {
             eachButton.classList.remove("selected");
+            eachButton.setAttribute("aria-pressed", "false");
         }
         button.classList.add("selected");
+        button.setAttribute("aria-pressed", "true");
+        document.getElementById("game-mode").value = button.dataset.gameMode;
     });
 }
 

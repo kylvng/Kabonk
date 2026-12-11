@@ -1,5 +1,6 @@
 const {createPromptPool, tierForTurn} = require("./promptPool");
 const { checkWord} = require("./wordCheck");
+const { createMathQuestion, checkMathAnswer } = require("./math");
 const store = require("../db/roomStore");
 
 const START_HEARTS = 2;
@@ -16,6 +17,7 @@ function startGame(io,room) {
     const eligible = room.players.filter(p => !p.spectating);
     const firstPlayer = eligible[Math.floor(Math.random() * eligible.length)];
     const game = {
+        gameMode: room.gameMode || "word",
         activeId: firstPlayer.id,
         hearts: {},                 // playerId -> hearts left
         usedWords: new Set(),
@@ -24,10 +26,11 @@ function startGame(io,room) {
         prompt: null,
         promptOwnerId: null,        // who first got the current prompt
         validWords: null,
+        answer: null,
         clearUsedOnNewPrompt: false,
         timer: null,
         deadline: null,             // when the current turn's bomb goes off
-        pool: createPromptPool()
+        pool: room.gameMode === "math" ? null : createPromptPool()
     };
     
     for (const player of room.players) {
@@ -50,9 +53,16 @@ function startTurn(io, room, newPrompt){
             game.usedWords.clear();
             game.clearUsedOnNewPrompt = false;
         }
-        const entry = game.pool.next(tierForTurn(game.turnCount));
-        game.prompt = entry.prompt;
-        game.validWords = entry.validWords;
+        const tier = tierForTurn(game.turnCount);
+        if (game.gameMode === "math") {
+            const question = createMathQuestion(tier);
+            game.prompt = question.prompt;
+            game.answer = question.answer;
+        } else {
+            const entry = game.pool.next(tier);
+            game.prompt = entry.prompt;
+            game.validWords = entry.validWords;
+        }
         game.promptOwnerId = game.activeId;
     }
 
@@ -148,7 +158,9 @@ function submitWord(io, room, playerId, input){
         return;
     }
 
-    const result = checkWord(input, game.prompt, game.validWords, game.usedWords);
+    const result = game.gameMode === "math"
+        ? checkMathAnswer(input, game.answer)
+        : checkWord(input, game.prompt, game.validWords, game.usedWords);
 
     if (!result.valid){
         if (result.reason === "empty"){
@@ -166,7 +178,7 @@ function submitWord(io, room, playerId, input){
 
     clearTimeout(game.timer);
     game.timer = null;
-    game.usedWords.add(result.word);
+    if (game.gameMode === "word") game.usedWords.add(result.word);
     game.turnCount += 1;
 
     io.to(room.code).emit("word-accepted", {
