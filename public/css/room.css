@@ -51,6 +51,12 @@ body {
     padding-top: 10px;
 }
 
+#game-mode-label {
+    margin: 0;
+    color: #ffd23f;
+    font-size: 16px;
+}
+
 #prompt {
     display: block;
     width: fit-content;

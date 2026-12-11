@@ -38,9 +38,14 @@ io.on('connection', (socket) => {
 
 
     socket.on("create-room", (details) => {
-        const { playerId, name } = details || {};
+        const { playerId, name, gameMode = "word" } = details || {};
         if (!isValidPlayer(playerId, name)) {
             socket.emit("join-error", { message: "Enter a name between 1 and 20 characters." });
+            return;
+        }
+
+        if (gameMode !== "word" && gameMode !== "math") {
+            socket.emit("join-error", { message: "Choose Word Bomb or Math." });
             return;
         }
 
@@ -50,6 +55,7 @@ io.on('connection', (socket) => {
             code,
             hostId: playerId,
             status: "lobby",
+            gameMode,
             players: [{
                 id: playerId,
                 name: name.trim(),

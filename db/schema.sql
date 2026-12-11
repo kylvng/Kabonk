@@ -9,6 +9,10 @@ CREATE TABLE IF NOT EXISTS rooms (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Existing rooms keep Word Bomb when the mode column is added.
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS game_mode TEXT NOT NULL DEFAULT 'word'
+    CHECK (game_mode IN ('word', 'math'));
+
 CREATE TABLE IF NOT EXISTS players (
     room_code  TEXT NOT NULL REFERENCES rooms(code) ON DELETE CASCADE,
     id         TEXT NOT NULL,

@@ -1,6 +1,7 @@
 const params = new URLSearchParams(window.location.search);
 const playerName = (params.get("name") || "").trim().slice(0, 20);
 const mode = params.get("mode");
+const requestedGameMode = params.get("gameMode") || "word";
 let roomCode = mode === "create" ? "" : (params.get("code") || "").trim().toUpperCase();
 
 const room = document.getElementById("room");
@@ -18,6 +19,7 @@ const copyLinkButton = document.getElementById("copy-link");
 const startButton = document.getElementById("start-game");
 const lobbyMessage = document.getElementById("lobby-message");
 const promptText = document.getElementById("prompt");
+const gameModeLabel = document.getElementById("game-mode-label");
 const answerInput = document.getElementById("answer-input");
 const attemptText = document.getElementById("attempt");
 const lastResult = document.getElementById("last-result");
@@ -38,7 +40,9 @@ const REJECT_REASONS = {
     "missing-letters": "doesn't have the letters",
     "not-a-word": "not a word",
     "already-used": "already used",
-    "just-the-prompt": "can't just use the prompt"
+    "just-the-prompt": "can't just use the prompt",
+    "not-whole-number": "enter a whole number",
+    "wrong-answer": "incorrect answer"
 };
 
 // remembers each player's seat element, so seats can slide
@@ -231,6 +235,7 @@ if (needsName) {
     let currentHearts = {};         // last hearts map from the server, {} in the lobby
     let currentPrompt = "";
     let lastLength = 0;
+    let gameMode = "word";
 
     function stopCountdown() {
         clearInterval(countdown);
@@ -300,12 +305,17 @@ if (needsName) {
         if (roomCode) {
             socket.emit("join-room", { playerId, name: playerName, roomCode });
         } else {
-            socket.emit("create-room", { playerId, name: playerName });
+            socket.emit("create-room", { playerId, name: playerName, gameMode: requestedGameMode });
         }
     });
 
-    socket.on("room-update", ({ code, players, hostId, status }) => {
+    socket.on("room-update", ({ code, players, hostId, status, gameMode: roomGameMode = "word" }) => {
         if (leaving) return;
+        gameMode = roomGameMode;
+        gameModeLabel.textContent = gameMode === "math" ? "Math" : "Word Bomb";
+        answerInput.inputMode = gameMode === "math" ? "numeric" : "text";
+        answerInput.placeholder = gameMode === "math" ? "Type your answer" : "Type a word";
+        answerInput.setAttribute("aria-label", gameMode === "math" ? "Your answer" : "Your word");
         if (!roomCode) {
             roomCode = code;
             params.set("mode", "join");
@@ -471,7 +481,8 @@ if (needsName) {
     socket.on("word-accepted", (result) => {
         attemptText.className = "good";
         lastResult.className = "good";
-        lastResult.textContent = nameOf(result.playerId) + " played " + result.word.toUpperCase();
+        const action = gameMode === "math" ? " answered " : " played ";
+        lastResult.textContent = nameOf(result.playerId) + action + result.word.toUpperCase();
 
         //clear word after it has been accepted
         setTimeout(() => {

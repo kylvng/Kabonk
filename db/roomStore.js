@@ -3,10 +3,11 @@ const db = require("./index");
 
 function saveRoom(room) {
     db.write(
-        `INSERT INTO rooms (code, host_id, status) VALUES ($1, $2, $3)
+        `INSERT INTO rooms (code, host_id, status, game_mode) VALUES ($1, $2, $3, $4)
          ON CONFLICT (code) DO UPDATE
-         SET host_id = EXCLUDED.host_id, status = EXCLUDED.status, updated_at = now()`,
-        [room.code, room.hostId, room.status]
+         SET host_id = EXCLUDED.host_id, status = EXCLUDED.status,
+             game_mode = EXCLUDED.game_mode, updated_at = now()`,
+        [room.code, room.hostId, room.status, room.gameMode || "word"]
     );
     db.write("DELETE FROM players WHERE room_code = $1", [room.code]);
     for (const player of room.players) {
@@ -43,12 +44,18 @@ function setStatus(code, status) {
 
 async function loadRooms() {
     await db.flush();
-    const { rows: roomRows } = await db.query("SELECT code, host_id, status FROM rooms");
+    const { rows: roomRows } = await db.query("SELECT code, host_id, status, game_mode FROM rooms");
     const { rows: playerRows } = await db.query(
         "SELECT room_code, id, name, spectating FROM players ORDER BY seat"
     );
 
-    const rooms = roomRows.map((r) => ({ code: r.code, hostId: r.host_id, status: r.status, players: [] }));
+    const rooms = roomRows.map((r) => ({
+        code: r.code,
+        hostId: r.host_id,
+        status: r.status,
+        gameMode: r.game_mode || "word",
+        players: []
+    }));
     const byCode = new Map(rooms.map((room) => [room.code, room]));
     for (const p of playerRows) {
         byCode.get(p.room_code)?.players.push({
