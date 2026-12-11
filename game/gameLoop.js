@@ -55,7 +55,7 @@ function startTurn(io, room, newPrompt){
         }
         const tier = tierForTurn(game.turnCount);
         if (game.gameMode === "math") {
-            const question = createMathQuestion(tier);
+            const question = createMathQuestion(tier, game.turnCount);
             game.prompt = question.prompt;
             game.answer = question.answer;
         } else {
